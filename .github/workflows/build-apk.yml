@@ -43,6 +43,18 @@ jobs:
       - name: Python dependencies
         run: pip install buildozer "cython<3.0" virtualenv setuptools
 
+      - name: Pre-install stable Android SDK (avoid build-tools rc)
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cl.zip
+          unzip -q /tmp/cl.zip -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/build-tools"
+
       - name: Cache Buildozer
         uses: actions/cache@v4
         with:
